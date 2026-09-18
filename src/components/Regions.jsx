@@ -1,0 +1,7 @@
+import { ArrowUpRight } from 'lucide-react';
+import { Link } from 'wouter';
+import { regions } from '../data/regions';
+
+const Regions = () => <section className="section section-paper" id="destinations"><div className="site-container"><div className="section-head"><div><span className="eyebrow">Destinations</span><h2 className="section-heading" style={{ marginTop: '.8rem' }}>Explore by<br /><em>region.</em></h2></div><p className="section-intro">Five distinct Himalayan regions, each with a different landscape, culture, season, and level of challenge.</p></div><div className="region-grid">{regions.slice(0, 3).map((region) => <Link to={`/destinations#${region.id}`} className="region-card" key={region.title}><img src={region.image} alt={`${region.title} trekking landscape`} /><div className="region-card-content"><span className="count">Explore region</span><h3>{region.title}</h3><p>{region.description}</p><span className="text-link" style={{ color: 'var(--brass-soft)' }}>Read destination guide <ArrowUpRight size={15} /></span></div></Link>)}</div><div style={{ marginTop: '2rem', textAlign: 'center' }}><Link to="/destinations" className="text-link">See all five regions <ArrowUpRight size={15} /></Link></div></div></section>;
+
+export default Regions;
