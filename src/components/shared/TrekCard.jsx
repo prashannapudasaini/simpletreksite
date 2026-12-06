@@ -1,24 +1,52 @@
+import { useState } from 'react';
 import { Link } from 'wouter';
 import { Activity, ArrowUpRight, Clock3, Home, Mountain } from 'lucide-react';
 
-const TrekCard = ({ id = 'everest-base-camp', title, image, price, region, duration, altitude, difficulty, accommodation, description }) => (
-  <article className="trek-card">
-    <Link to={`/treks/${id}`} className="trek-card-media" aria-label={`View ${title}`}>
-      <img src={image} alt={title} />
-      <span className="trek-card-price">{price}</span>
-      <h3 className="trek-card-title">{title}</h3>
-    </Link>
-    <div className="trek-card-body">
-      <div className="trek-meta">
-        <span><Clock3 size={14} /> {duration}</span>
-        <span><Mountain size={14} /> {altitude}</span>
-        <span><Activity size={14} /> {difficulty}</span>
-        <span><Home size={14} /> {accommodation}</span>
+const TrekCard = ({
+  id = 'everest-base-camp',
+  title,
+  image,
+  price,
+  region,
+  duration,
+  altitude,
+  difficulty,
+  accommodation,
+  description,
+}) => {
+  const [loaded, setLoaded] = useState(false);
+
+  return (
+    <article className="trek-card">
+      <Link to={`/treks/${id}`} className="trek-card-media" aria-label={`View ${title}`}>
+        {!loaded && <div className="img-skeleton" aria-hidden="true" />}
+        <img
+          src={image}
+          alt={title}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          className={loaded ? 'is-loaded' : ''}
+          onLoad={() => setLoaded(true)}
+          onError={() => setLoaded(true)}
+        />
+        <span className="trek-card-region">{region}</span>
+        <span className="trek-card-price tabular-nums">{price}</span>
+        <h3 className="trek-card-title">{title}</h3>
+      </Link>
+      <div className="trek-card-body">
+        <div className="trek-meta">
+          <span className="tabular-nums"><Clock3 size={14} aria-hidden="true" /> {duration}</span>
+          <span className="tabular-nums"><Mountain size={14} aria-hidden="true" /> {altitude}</span>
+          <span><Activity size={14} aria-hidden="true" /> {difficulty}</span>
+          <span><Home size={14} aria-hidden="true" /> {accommodation}</span>
+        </div>
+        <p>{description}</p>
+        <Link className="text-link trek-card-cta" to={`/treks/${id}`}>
+          Explore itinerary <ArrowUpRight size={15} />
+        </Link>
       </div>
-      <p>{description}</p>
-      <Link className="text-link" to={`/treks/${id}`}>Explore itinerary <ArrowUpRight size={15} /></Link>
-    </div>
-  </article>
-);
+    </article>
+  );
+};
 
 export default TrekCard;
