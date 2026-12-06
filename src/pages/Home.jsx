@@ -1,37 +1,54 @@
+import { useEffect } from 'react';
 import Hero from '../components/Hero';
-import TrustSignals from '../components/TrustSignals';
-import PopularTreks from '../components/PopularTreks';
-import Regions from '../components/Regions';
-import WhyChooseUs from '../components/WhyChooseUs';
-import AboutCompany from '../components/AboutCompany';
-import TrekkingServices from '../components/TrekkingServices';
-import SafetyAltitude from '../components/SafetyAltitude';
-import TravelGuide from '../components/TravelGuide';
-import FixedDepartures from '../components/FixedDepartures';
-import Testimonials from '../components/Testimonials';
-import TrustAssociations from '../components/TrustAssociations';
+import OverlapManifesto from '../components/home/OverlapManifesto';
+import SignatureTreks from '../components/home/SignatureTreks';
+import BrokenMosaic from '../components/home/BrokenMosaic';
+import CinematicZoom from '../components/home/CinematicZoom';
+import JourneyStory from '../components/home/JourneyStory';
+import RegionsSplit from '../components/home/RegionsSplit';
+import SafetyDeck from '../components/home/SafetyDeck';
+import DeparturesGuide from '../components/home/DeparturesGuide';
+import StoriesBand from '../components/home/StoriesBand';
 import FAQ from '../components/FAQ';
-import CustomTripCTA from '../components/CustomTripCTA';
+import CinematicCTA from '../components/home/CinematicCTA';
 import SEO from '../components/SEO';
+import { ScrollTrigger } from '../lib/gsapConfig';
 
 const Home = () => {
+  useEffect(() => {
+    let alive = true;
+    const refresh = () => {
+      if (alive) ScrollTrigger.refresh();
+    };
+    document.fonts?.ready?.then(refresh);
+    const timer = window.setTimeout(refresh, 350);
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
+  }, []);
+
   return (
-    <main>
-      <SEO title="Himalayan Treks and Tours in Nepal" description="Explore guided Nepal treks, Bhutan tours, Tibet journeys, luxury trips, peak climbs, and private Himalayan adventures with a trusted local team." path="/" />
+    <main className="home-main">
+      <SEO
+        title="Himalayan Treks and Tours in Nepal"
+        description="Explore guided Nepal treks, Bhutan tours, Tibet journeys, luxury trips, peak climbs, and private Himalayan adventures with a trusted local team."
+        path="/"
+      />
       <Hero />
-      <TrustSignals />
-      <PopularTreks />
-      <Regions />
-      <WhyChooseUs />
-      <AboutCompany />
-      <TrekkingServices />
-      <SafetyAltitude />
-      <TravelGuide />
-      <FixedDepartures />
-      <Testimonials />
-      <TrustAssociations />
+      <div className="overlap-pair">
+        <OverlapManifesto />
+        <SignatureTreks />
+      </div>
+      <BrokenMosaic />
+      <CinematicZoom />
+      <JourneyStory />
+      <RegionsSplit />
+      <SafetyDeck />
+      <DeparturesGuide />
+      <StoriesBand />
       <FAQ />
-      <CustomTripCTA />
+      <CinematicCTA />
     </main>
   );
 };

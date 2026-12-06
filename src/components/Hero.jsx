@@ -99,6 +99,7 @@ const Hero = () => {
   const [displayAlt, setDisplayAlt] = useState(corridors[0].waypoints[3].alt);
 
   const heroRef = useRef(null);
+  const videoRef = useRef(null);
   const cartographyRef = useRef(null);
   const stageRef = useRef(null);
   const pathRef = useRef(null);
@@ -108,6 +109,48 @@ const Hero = () => {
 
   const selected = corridors[activeCorridor];
   const waypoint = selected.waypoints[activeWaypoint];
+
+  // Pause background video when Hero scrolls out of view to keep scrolling lag-free
+  useEffect(() => {
+    const video = videoRef.current;
+    const node = heroRef.current;
+    if (!video || !node) return undefined;
+
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+
+    if (prefersReducedMotion()) {
+      video.pause();
+      return undefined;
+    }
+
+    const tryPlay = () => {
+      video.muted = true;
+      video.play().catch(() => {});
+    };
+
+    tryPlay();
+    video.addEventListener('canplay', tryPlay);
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!video) return;
+        if (entry.isIntersecting) {
+          tryPlay();
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: 0.02 }
+    );
+
+    observer.observe(node);
+    return () => {
+      video.removeEventListener('canplay', tryPlay);
+      observer.disconnect();
+    };
+  }, []);
 
   // Initial hero entrance choreography + mouse faux-3D parallax
   useEffect(() => {
@@ -294,17 +337,20 @@ const Hero = () => {
     <section className="hero" id="home" ref={heroRef}>
       <div className="hero-media-fallback" aria-hidden="true" />
 
-      {/* Layered crossfading photography synced with selected Himalayan expedition */}
-      {corridors.map((corridor, index) => (
-        <img
-          key={corridor.id}
-          className={`hero-image ${index === activeCorridor ? 'is-active' : ''}`}
-          src={corridor.image}
-          alt={`${corridor.routeTitle} landscape in Nepal`}
-          referrerPolicy="no-referrer"
-          loading={index === 0 ? 'eager' : 'lazy'}
-        />
-      ))}
+      {/* GPU-friendly looping hero video paused offscreen via IntersectionObserver */}
+      <video
+        ref={videoRef}
+        className="hero-video"
+        poster={heroDawn}
+        autoPlay={!prefersReducedMotion()}
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+      >
+        <source src="/hero_trek.mp4" type="video/mp4" />
+      </video>
 
       {/* Ambient horizon glow & cartographic compass overlay */}
       <div className="hero-ambient-glow" aria-hidden="true" />
@@ -354,10 +400,10 @@ const Hero = () => {
             </p>
 
             <div className="hero-actions">
-              <Link to="/treks" className="btn btn-secondary hero-primary-cta">
+              <Link to="/treks" className="btn btn-secondary hero-primary-cta" data-magnetic="0.25">
                 Explore all treks <ArrowUpRight size={16} />
               </Link>
-              <Link to="/contact" className="btn btn-hero-ghost">
+              <Link to="/contact" className="btn btn-hero-ghost" data-magnetic="0.25">
                 Talk to an expert <ArrowRight size={15} />
               </Link>
             </div>

@@ -21,8 +21,8 @@ function App() {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         pageRef.current,
-        { opacity: 0.9, y: 6 },
-        { opacity: 1, y: 0, duration: 0.24, ease: 'power2.out' }
+        { opacity: 0.92 },
+        { opacity: 1, duration: 0.22, ease: 'power2.out', clearProps: 'opacity,transform' }
       );
     }, pageRef);
     return () => ctx.revert();

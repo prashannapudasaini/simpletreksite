@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { gsap, prefersReducedMotion } from '../lib/gsapConfig';
+import { gsap } from '../lib/gsapConfig';
+import { useMotion } from '../lib/motion';
 
 const faqs = [
   [
@@ -41,30 +42,24 @@ const FAQ = () => {
   const [openIndex, setOpenIndex] = useState(0);
   const sectionRef = useRef(null);
 
-  useEffect(() => {
-    if (prefersReducedMotion() || !sectionRef.current) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.faq-item',
-        { y: 14, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.4,
-          stagger: 0.04,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: '.faq-list',
-            start: 'top 90%',
-            once: true,
-          },
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
+  useMotion(sectionRef, (scope) => {
+    gsap.fromTo(
+      scope.querySelectorAll('.faq-item'),
+      { y: 18, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.45,
+        stagger: 0.05,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: scope.querySelector('.faq-list'),
+          start: 'top 88%',
+          once: true,
+        },
+      }
+    );
+  });
 
   return (
     <section className="section section-paper" ref={sectionRef}>
@@ -72,7 +67,7 @@ const FAQ = () => {
         <div className="section-head">
           <div>
             <span className="eyebrow">Good to know</span>
-            <h2 className="section-heading" style={{ marginTop: '.6rem' }}>
+            <h2 className="section-heading" style={{ marginTop: '.6rem' }} data-split="lines">
               Frequently Asked
               <br />
               <em>Questions.</em>
