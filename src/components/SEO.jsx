@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const siteName = 'Nepal High Trek';
+const siteName = 'Eco Summit';
 const defaultImage = '/images/hero.jpg';
 
 const setMeta = (name, content, property = false) => {

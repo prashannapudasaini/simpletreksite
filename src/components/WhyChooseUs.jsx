@@ -1,14 +1,14 @@
 import { Compass, HeartHandshake, MessageCircle, Route, ShieldCheck, Waypoints } from 'lucide-react';
 
 const reasons = [
-  ['Local Guides', 'Travel with guides who understand the trails, communities, weather patterns and practical realities of trekking in Nepal.', Compass],
-  ['Thoughtful Itineraries', 'Routes are designed accounting for daily walking distance, elevation gain, acclimatization and realistic physical pacing.', Route],
-  ['Clear Communication', 'You will always know exactly what is included, what you need to prepare, and what to expect before departure.', MessageCircle],
-  ['Flexible Travel', 'We offer private trips, group departures and fully customized itineraries tailored to your dates and preferences.', Waypoints],
-  ['Responsible Tourism', 'We prioritize fair local employment, community benefits, environmental responsibility and respectful cultural interaction.', HeartHandshake],
-  ['Practical Support', 'Airport assistance, reliable accommodation, transportation, permits, and trekking documentation are handled for you.', ShieldCheck],
+  ['Local Himalayan Experts', 'Our guides live and work in the regions we visit. Their trail knowledge, local connections, and practical care create a deeper journey.', Compass],
+  ['Safety Comes First', 'Licensed guides, slow ascent plans, first-aid support, weather checks, and clear emergency procedures keep safety at the center.', ShieldCheck],
+  ['Good Value, Clear Pricing', 'We create complete itineraries with carefully chosen services, fair costs, and details shared before you arrive.', Route],
+  ['Friendly Personal Service', 'From your first question until the day you fly home, our team stays available and responds with clear advice.', MessageCircle],
+  ['Travel That Gives Back', 'Fair staff pay, local spending, waste reduction, and respect for culture help each trip support the communities it visits.', HeartHandshake],
+  ['Dependable Departures', 'Private and small-group trips are confirmed with a clear schedule, so your plans stay simple and reliable.', Waypoints],
 ];
 
-const WhyChooseUs = () => <section className="section section-paper"><div className="site-container"><div className="section-head"><div><span className="eyebrow">Why choose us</span><h2 className="section-heading" style={{ marginTop: '.8rem' }}>Why <em>Choose Us.</em></h2></div><p className="section-intro">A great trek is more than a beautiful route. It is the quiet confidence that someone experienced is thinking three steps ahead.</p></div><div className="feature-grid">{reasons.map(([title, desc, Icon]) => <div className="feature" key={title}><div className="feature-icon"><Icon size={19} /></div><h3>{title}</h3><p>{desc}</p></div>)}</div></div></section>;
+const WhyChooseUs = () => <section className="section section-paper"><div className="site-container"><div className="section-head"><div><span className="eyebrow">Why travel with us</span><h2 className="section-heading" style={{ marginTop: '.8rem' }}>More Confidence.<br /><em>Better Memories.</em></h2></div><p className="section-intro">A rewarding trek needs more than a map. You need prepared people, honest guidance, and a plan that respects both your pace and the mountain.</p></div><div className="feature-grid">{reasons.map(([title, desc, Icon]) => <div className="feature" key={title}><div className="feature-icon"><Icon size={19} /></div><h3>{title}</h3><p>{desc}</p></div>)}</div></div></section>;
 
 export default WhyChooseUs;

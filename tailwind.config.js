@@ -7,14 +7,16 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: '#064e3b', // Deep Emerald
-        secondary: '#0f766e', // Rich Teal
-        accent: '#d97706', // Amber/Gold accent
-        obsidian: '#0f172a', // Dark Slate/Obsidian
-        muted: '#64748b',
-        heading: '#020617',
-        bglite: '#f8fafc',
-        borderlite: '#e2e8f0',
+        primary: '#082B45',
+        secondary: '#145A3A',
+        accent: '#F2A900',
+        mountain: '#17618C',
+        obsidian: '#101820',
+        muted: '#687782',
+        heading: '#082B45',
+        bglite: '#F6F3EA',
+        borderlite: '#D9DFE2',
+        snow: '#FFFFFF',
       },
       fontFamily: {
         sans: ['Inter', 'sans-serif'],

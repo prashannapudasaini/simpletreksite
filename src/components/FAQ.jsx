@@ -2,15 +2,82 @@ import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 
 const faqs = [
-  ['Do I need previous trekking experience?', 'For moderate treks like Langtang or Ghorepani, no previous experience is required, just a reasonable level of fitness. For challenging treks like Everest Base Camp or Manaslu, previous hiking experience is highly recommended.'],
-  ['What happens in case of an emergency?', 'Our guides are trained in wilderness first aid and carry comprehensive medical kits. In case of severe altitude sickness or injury, we coordinate immediate helicopter evacuation, which is why comprehensive travel insurance is mandatory.'],
-  ['Are the meals and drinking water safe?', 'Yes. Tea houses provide safe, freshly cooked meals. For drinking water, we recommend bringing a reusable bottle and water purification tablets or a UV filter to treat local tap or stream water, reducing plastic waste.'],
-  ['How heavy will my backpack be?', 'If you hire a porter, you only need to carry a daypack (around 5-7 kg) with your daily essentials (water, camera, jacket, snacks). The porter will carry your main duffel bag (up to 15 kg).'],
+	[
+		'Why trek in Nepal with Eco Summit?',
+		'We combine local mountain knowledge, qualified guides, careful route planning, clear pricing, and personal support. Every trip is designed around safety and the needs of the group.',
+	],
+	[
+		'Can beginners trek in Nepal?',
+		'Yes. New trekkers can begin with shorter walks such as Poon Hill or Langtang Valley. We match the trail, walking time, and altitude to your fitness and experience.',
+	],
+	[
+		'How do you choose the right trek?',
+		'Our team considers your dates, walking experience, fitness, comfort at altitude, budget, and interests. This helps us recommend a route that feels challenging without becoming unsafe.',
+	],
+	[
+		'What is included in the booking process?',
+		'After you share your preferred route and travel dates, we prepare the itinerary and price. Once you pay the required deposit, we confirm the booking and share preparation documents and trip information.',
+	],
+	[
+		'How do you keep trekkers safe?',
+		'Routes include sensible acclimatization, licensed guides monitor changing conditions, and teams carry first-aid supplies and communication tools. The plan may change if weather or health requires it.',
+	],
+	[
+		'Do I need travel insurance?',
+		'Yes. Your policy should cover trekking at the maximum elevation of your itinerary and include emergency helicopter evacuation, medical care, trip cancellation, and delayed or lost baggage.',
+	],
+	[
+		'How do you support responsible tourism?',
+		'We use local staff and services, pay fair wages, reduce single-use plastic, carry refillable water solutions, protect trails, and encourage respectful contact with village communities.',
+	],
+	[
+		'Can I create a private or custom trip?',
+		'Absolutely. We can adjust the length, lodge style, travel dates, difficulty, and activities. Private itineraries are useful for families, friends, couples, and travelers with special interests.',
+	],
 ];
 
 const FAQ = () => {
-  const [openIndex, setOpenIndex] = useState(0);
-  return <section className="section section-paper"><div className="site-container"><div className="section-head"><div><span className="eyebrow">Good to know</span><h2 className="section-heading" style={{ marginTop: '.8rem' }}>Frequently Asked<br /><em>Questions.</em></h2></div></div><div className="faq-list">{faqs.map(([question, answer], index) => { const isOpen = openIndex === index; return <div className="faq-item" key={question}><button className="faq-button" onClick={() => setOpenIndex(isOpen ? -1 : index)} aria-expanded={isOpen}>{question}<ChevronDown size={19} style={{ transform: isOpen ? 'rotate(180deg)' : 'none', flex: '0 0 auto' }} /></button>{isOpen && <div className="faq-answer">{answer}</div>}</div>; })}</div></div></section>;
+	const [openIndex, setOpenIndex] = useState(0);
+	return (
+		<section className="section section-paper">
+			<div className="site-container">
+				<div className="section-head">
+					<div>
+						<span className="eyebrow">Good to know</span>
+						<h2 className="section-heading" style={{ marginTop: '.8rem' }}>
+							Frequently Asked
+							<br />
+							<em>Questions.</em>
+						</h2>
+					</div>
+				</div>
+				<div className="faq-list">
+					{faqs.map(([question, answer], index) => {
+						const isOpen = openIndex === index;
+						return (
+							<div className="faq-item" key={question}>
+								<button
+									className="faq-button"
+									onClick={() => setOpenIndex(isOpen ? -1 : index)}
+									aria-expanded={isOpen}
+								>
+									{question}
+									<ChevronDown
+										size={19}
+										style={{
+											transform: isOpen ? 'rotate(180deg)' : 'none',
+											flex: '0 0 auto',
+										}}
+									/>
+								</button>
+								{isOpen && <div className="faq-answer">{answer}</div>}
+							</div>
+						);
+					})}
+				</div>
+			</div>
+		</section>
+	);
 };
 
 export default FAQ;

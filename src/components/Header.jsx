@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Mail, Menu, Phone, X, ArrowUpRight } from 'lucide-react';
+import logo from '../assets/logo.png';
 
 const navItems = [
   { label: 'Home', path: '/' },
@@ -26,9 +27,9 @@ const Header = () => {
         </div>
       </div>
       <div className="site-container nav-row">
-        <Link to="/" className="brand-mark" aria-label="Nepal High Trek home">
-          <span className="brand-symbol"><span>▲</span></span>
-          <span className="brand-word">Nepal High Trek<small>Himalayan journeys</small></span>
+        <Link to="/" className="brand-mark" aria-label="Eco Summit home">
+          <img className="brand-logo" src={logo} alt="Eco Summit logo" />
+          <span className="brand-word">Eco Summit<small>Himalayan journeys</small></span>
         </Link>
         <nav className="desktop-nav" aria-label="Main navigation">
           {navItems.map((item) => (

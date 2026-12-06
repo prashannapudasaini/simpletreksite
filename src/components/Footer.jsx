@@ -1,5 +1,6 @@
 import { Link } from 'wouter';
 import { Mail, MapPin, Phone, ArrowUpRight } from 'lucide-react';
+import logo from '../assets/logo.png';
 
 const Footer = () => (
   <footer className="site-footer">
@@ -7,8 +8,8 @@ const Footer = () => (
       <div className="footer-grid">
         <div className="footer-brand">
           <Link to="/" className="brand-mark">
-            <span className="brand-symbol"><span>▲</span></span>
-            <span className="brand-word">Nepal High Trek<small>Himalayan journeys</small></span>
+            <img className="brand-logo" src={logo} alt="Eco Summit logo" />
+            <span className="brand-word">Eco Summit<small>Himalayan journeys</small></span>
           </Link>
           <p>We create authentic Himalayan journeys with local expertise, experienced guides, and genuine hospitality. Discover Nepal safely, comfortably, and memorably.</p>
           <Link to="/contact" className="text-link" style={{ color: 'var(--brass-soft)' }}>Talk to a trek expert <ArrowUpRight size={15} /></Link>
@@ -41,7 +42,7 @@ const Footer = () => (
         </div>
       </div>
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} Nepal Trekking & Himalayan Adventures</span>
+        <span>© {new Date().getFullYear()} Eco Summit Trekking & Himalayan Adventures</span>
         <span>Registered in Nepal · Privacy · Terms</span>
       </div>
     </div>

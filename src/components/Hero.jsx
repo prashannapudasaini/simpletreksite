@@ -12,12 +12,12 @@ const Hero = () => {
       <img className="hero-image" src="/images/hero.jpg" alt="Majestic Nepal Himalayas" />
       <div className="site-container hero-content">
         <div className="hero-copy">
-          <span className="eyebrow">Nepal trekking & Himalayan adventures</span>
-          <h1>Experience the<br />Himalayas <em>With Confidence.</em></h1>
-          <p>We organize trekking and adventure journeys across Nepal with local expertise, safety-conscious itineraries, and personalized support.</p>
+          <span className="eyebrow">Discover · Explore · Experience</span>
+          <h1>Turn Himalayan Dreams<br /><em>into Real Journeys.</em></h1>
+          <p>Plan safe, memorable treks and tours across Nepal, Bhutan, and Tibet with local experts, reliable service, and care at every step.</p>
           <div className="hero-actions">
-            <Link to="/treks" className="btn btn-secondary">Explore treks <ArrowDownRight size={16} /></Link>
-            <Link to="/contact" className="btn btn-light">Plan my trip <ArrowDownRight size={16} /></Link>
+            <Link to="/treks" className="btn btn-secondary">Find your adventure <ArrowDownRight size={16} /></Link>
+            <Link to="/contact" className="btn btn-light">Talk to an expert <ArrowDownRight size={16} /></Link>
           </div>
         </div>
         <div className="finder" aria-label="Find your trek">
