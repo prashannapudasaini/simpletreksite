@@ -14,11 +14,12 @@ const tiles = [
   },
   {
     id: 't2',
-    kind: 'card',
-    tone: 'alpine',
+    kind: 'photo',
     kicker: '02 / Local Experts',
     title: 'Guides Born in the Valleys We Walk',
     text: 'Licensed Nepalese leaders trained in wilderness first aid, mountain weather reading, and calm daily pacing.',
+    image: '/images/trekkers.jpg',
+    alt: 'Licensed Nepalese trekking guide leading hikers along a Himalayan ridge trail',
   },
   {
     id: 't3',
@@ -49,11 +50,12 @@ const tiles = [
   },
   {
     id: 't6',
-    kind: 'card',
-    tone: 'brass',
+    kind: 'photo',
     kicker: '06 / Clear Pricing',
     title: 'Zero Hidden Surprises',
     text: 'Permits, lodges, domestic transfers, and local staff wages itemized cleanly before you confirm.',
+    image: '/images/home/namche.jpg',
+    alt: 'Himalayan village teahouse lodges nestled beneath snow peaks in Namche Bazaar',
   },
 ];
 
@@ -73,7 +75,6 @@ const BrokenMosaic = () => {
   const gridRef = useRef(null);
 
   useMotion(ref, (scope) => {
-    const stage = scope.querySelector('.bm-stage');
     const grid = gridRef.current;
     const blueprint = scope.querySelector('.bm-blueprint');
     const captions = scope.querySelectorAll('.bm-caption');
@@ -88,12 +89,10 @@ const BrokenMosaic = () => {
 
       const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: stage,
+          trigger: scope,
           start: 'top top',
-          end: '+=105%',
-          pin: true,
-          scrub: 0.55,
-          anticipatePin: 1,
+          end: 'bottom bottom',
+          scrub: 0.4,
           onUpdate: (self) => {
             const next = self.progress >= 0.72;
             if (next === isLocked) return;

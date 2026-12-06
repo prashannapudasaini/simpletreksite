@@ -75,10 +75,8 @@ const CinematicZoom = () => {
         scrollTrigger: {
           trigger: scope,
           start: 'top top',
-          end: '+=95%',
-          pin: scope.querySelector('.cz-stage'),
-          scrub: 0.55,
-          anticipatePin: 1,
+          end: 'bottom bottom',
+          scrub: 0.4,
         },
       });
 

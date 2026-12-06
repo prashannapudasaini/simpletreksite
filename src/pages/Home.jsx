@@ -18,7 +18,10 @@ const Home = () => {
   useEffect(() => {
     let alive = true;
     const refresh = () => {
-      if (alive) ScrollTrigger.refresh();
+      if (alive) {
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh();
+      }
     };
     document.fonts?.ready?.then(refresh);
     const timer = window.setTimeout(refresh, 350);

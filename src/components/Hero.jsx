@@ -1,586 +1,611 @@
-import { useEffect, useRef, useState } from 'react';
-import {
-  Activity,
-  ArrowRight,
-  ArrowUpRight,
-  Calendar,
-  Compass,
-  MapPin,
-  Pause,
-  Play,
-  Search,
-} from 'lucide-react';
-import { Link, useLocation } from 'wouter';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Compass, Mountain, Play, Wind, X } from 'lucide-react';
+import { Link } from 'wouter';
 import heroDawn from '../assets/images/hero_himalayan_dawn_1796537771303.jpg';
-import { gsap, prefersReducedMotion } from '../lib/gsapConfig';
+import {
+  canHover,
+  gsap,
+  MotionPathPlugin,
+  prefersReducedMotion,
+} from '../lib/gsapConfig';
 
-const corridors = [
-  {
-    id: 'everest-base-camp',
-    name: 'Everest',
-    image: heroDawn,
-    routeTitle: 'Everest Base Camp & Kala Patthar',
-    duration: '14 Days',
-    maxAlt: 5545,
-    season: 'Mar–May · Sep–Nov',
-    curve: 'M 10 74 C 48 70, 74 54, 114 48 C 154 42, 186 24, 232 14 C 264 7, 294 34, 326 56',
-    waypoints: [
-      { day: 'Day 02', place: 'Lukla', alt: 2860, progress: 0.08, note: 'Mountain flight arrival and first suspension bridge crossing along the Dudh Kosi.' },
-      { day: 'Day 04', place: 'Namche', alt: 3440, progress: 0.34, note: 'Sherpa capital acclimatization hike above town with views of Ama Dablam.' },
-      { day: 'Day 07', place: 'Dingboche', alt: 4410, progress: 0.56, note: 'Alpine valley rest day above the treeline for steady oxygen adaptation.' },
-      { day: 'Day 10', place: 'Kala Patthar', alt: 5545, progress: 0.75, note: 'Pre-dawn summit panorama facing Everest, Nuptse, and the Khumbu Glacier.' },
-    ],
-  },
-  {
-    id: 'annapurna-base-camp',
-    name: 'Annapurna',
-    image: '/images/annapurna.jpg',
-    routeTitle: 'Annapurna Sanctuary & Base Camp',
-    duration: '12 Days',
-    maxAlt: 4130,
-    season: 'Mar–May · Sep–Nov',
-    curve: 'M 10 76 C 48 68, 86 58, 126 45 C 166 32, 206 18, 242 16 C 276 14, 300 44, 326 62',
-    waypoints: [
-      { day: 'Day 03', place: 'Ghandruk', alt: 1940, progress: 0.14, note: 'Terraced Gurung village trail framed by Annapurna South and Hiunchuli.' },
-      { day: 'Day 05', place: 'Himalaya', alt: 2920, progress: 0.38, note: 'Deep Modi Khola bamboo and rhododendron gorge climbing toward the sanctuary.' },
-      { day: 'Day 07', place: 'Base Camp', alt: 4130, progress: 0.72, note: '360-degree high-mountain amphitheatre beneath Machhapuchhre and Annapurna I.' },
-      { day: 'Day 09', place: 'Jhinu Danda', alt: 1780, progress: 0.92, note: 'Warm riverside descent and natural mountain hot springs recovery stop.' },
-    ],
-  },
-  {
-    id: 'manaslu-circuit',
-    name: 'Manaslu',
-    image: '/images/manaslu.jpg',
-    routeTitle: 'Manaslu Circuit & Larkya La Pass',
-    duration: '16 Days',
-    maxAlt: 5106,
-    season: 'Mar–May · Sep–Nov',
-    curve: 'M 10 78 C 52 72, 92 56, 134 42 C 176 28, 212 16, 248 15 C 282 14, 304 40, 326 60',
-    waypoints: [
-      { day: 'Day 02', place: 'Jagat', alt: 1340, progress: 0.1, note: 'Restricted-area checkpoint beside steep Budhi Gandaki river waterfalls.' },
-      { day: 'Day 06', place: 'Samagaon', alt: 3530, progress: 0.42, note: 'Tibetan-influenced alpine valley and glacial lake acclimatization walk.' },
-      { day: 'Day 10', place: 'Larkya La', alt: 5106, progress: 0.74, note: 'High glacial pass crossing between Manaslu walls and Cheo Himal.' },
-      { day: 'Day 11', place: 'Bimthang', alt: 3590, progress: 0.9, note: 'Quiet pine-bordered meadow descent into the Marsyangdi corridor.' },
-    ],
-  },
-  {
-    id: 'upper-mustang',
-    name: 'Mustang',
-    image: '/images/mustang.jpg',
-    routeTitle: 'Upper Mustang & Lo Manthang',
-    duration: '15 Days',
-    maxAlt: 3810,
-    season: 'Mar–Oct',
-    curve: 'M 10 66 C 56 60, 98 48, 142 36 C 184 25, 224 20, 260 22 C 288 24, 308 38, 326 52',
-    waypoints: [
-      { day: 'Day 03', place: 'Kagbeni', alt: 2810, progress: 0.16, note: 'Medieval mud-brick gateway into the Kali Gandaki rain-shadow corridor.' },
-      { day: 'Day 06', place: 'Ghami', alt: 3520, progress: 0.44, note: 'Ochre cliffs, sky-carved caves, and Nepal’s longest historic mani wall.' },
-      { day: 'Day 08', place: 'Lo Manthang', alt: 3810, progress: 0.72, note: 'The walled former Himalayan kingdom with ancient monasteries and murals.' },
-      { day: 'Day 11', place: 'Drakmar', alt: 3820, progress: 0.88, note: 'Red wind-carved sandstone canyons along the return ridge trail.' },
-    ],
-  },
+const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
+// Flowing golden expedition curve climbing from the rocky ridge toward the peak
+const TRAIL_PATH =
+  'M 95 572 C 155 525, 205 495, 248 456 C 308 402, 338 386, 396 336 C 458 282, 495 246, 552 198 C 594 162, 632 138, 668 118';
+
+const trailNodes = [
+  { id: 'trailhead', cx: 112, cy: 558, r: 4.5, delay: '0s' },
+  { id: 'breathe', cx: 248, cy: 456, r: 5.5, delay: '0.7s' },
+  { id: 'further', cx: 396, cy: 336, r: 5.5, delay: '1.4s' },
+  { id: 'higher', cx: 552, cy: 198, r: 6, delay: '2.1s' },
+  { id: 'summit', cx: 668, cy: 118, r: 5, delay: '2.8s' },
 ];
 
-const quickRoutes = [
-  { label: 'Everest Base Camp', to: '/treks/everest-base-camp' },
-  { label: 'Annapurna Base Camp', to: '/treks/annapurna-base-camp' },
-  { label: 'Langtang Valley', to: '/treks/langtang-valley' },
-  { label: 'Upper Mustang', to: '/treks/upper-mustang' },
+const explorationPoints = [
+  {
+    id: 'higher',
+    nodeId: 'higher',
+    label: 'Explore Higher',
+    subtitle: 'Mountain exploration',
+    detail: 'High passes, glaciers, and unhurried ascent above 4,000 meters.',
+    Icon: Mountain,
+    posClass: 'ch-beacon-higher',
+  },
+  {
+    id: 'further',
+    nodeId: 'further',
+    label: 'Go Further',
+    subtitle: 'Adventure & discovery',
+    detail: 'Remote valleys and ridge trails led by local mountain specialists.',
+    Icon: Compass,
+    posClass: 'ch-beacon-further',
+  },
+  {
+    id: 'breathe',
+    nodeId: 'breathe',
+    label: 'Breathe Deeper',
+    subtitle: 'Nature & wilderness',
+    detail: 'Pine forests, monastery mornings, and quiet alpine air.',
+    Icon: Wind,
+    posClass: 'ch-beacon-breathe',
+  },
 ];
 
 const Hero = () => {
-  const [, setLocation] = useLocation();
-  const [region, setRegion] = useState('All');
-  const [duration, setDuration] = useState('All');
-  const [difficulty, setDifficulty] = useState('All');
-  const [activeCorridor, setActiveCorridor] = useState(0);
-  const [activeWaypoint, setActiveWaypoint] = useState(3);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(false);
-  const [displayAlt, setDisplayAlt] = useState(corridors[0].waypoints[3].alt);
+  const [activePoint, setActivePoint] = useState(null);
+  const [videoOpen, setVideoOpen] = useState(false);
 
   const heroRef = useRef(null);
-  const videoRef = useRef(null);
-  const cartographyRef = useRef(null);
-  const stageRef = useRef(null);
-  const pathRef = useRef(null);
-  const areaRef = useRef(null);
-  const trekkerDotRef = useRef(null);
-  const altProxy = useRef({ val: corridors[0].waypoints[3].alt });
+  const skyRef = useRef(null);
+  const distantRef = useRef(null);
+  const sceneRef = useRef(null);
+  const foregroundRef = useRef(null);
+  const trailPathRef = useRef(null);
+  const trailGlowRef = useRef(null);
+  const trailStreakRef = useRef(null);
+  const trailOrbRef = useRef(null);
+  const scrollCueRef = useRef(null);
 
-  const selected = corridors[activeCorridor];
-  const waypoint = selected.waypoints[activeWaypoint];
+  const modalRef = useRef(null);
+  const modalFrameRef = useRef(null);
+  const modalVideoRef = useRef(null);
+  const modalCloseRef = useRef(null);
+  const isClosingRef = useRef(false);
 
-  // Pause background video when Hero scrolls out of view to keep scrolling lag-free
-  useEffect(() => {
-    const video = videoRef.current;
-    const node = heroRef.current;
-    if (!video || !node) return undefined;
+  // Hero entrance, golden SVG trail drawing, light travel & multi-layer parallax
+  useIsoLayoutEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return undefined;
 
-    video.muted = true;
-    video.defaultMuted = true;
-    video.playsInline = true;
+    const path = trailPathRef.current;
+    const glow = trailGlowRef.current;
+    const streak = trailStreakRef.current;
+    const orb = trailOrbRef.current;
 
     if (prefersReducedMotion()) {
-      video.pause();
+      if (path && glow) {
+        const len = path.getTotalLength();
+        gsap.set([path, glow], { strokeDasharray: len, strokeDashoffset: 0 });
+      }
+      if (streak) gsap.set(streak, { opacity: 0 });
+      if (orb) gsap.set(orb, { opacity: 0 });
       return undefined;
     }
 
-    const tryPlay = () => {
-      video.muted = true;
-      video.play().catch(() => {});
-    };
-
-    tryPlay();
-    video.addEventListener('canplay', tryPlay);
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!video) return;
-        if (entry.isIntersecting) {
-          tryPlay();
-        } else {
-          video.pause();
-        }
-      },
-      { threshold: 0.02 }
-    );
-
-    observer.observe(node);
-    return () => {
-      video.removeEventListener('canplay', tryPlay);
-      observer.disconnect();
-    };
-  }, []);
-
-  // Initial hero entrance choreography + mouse faux-3D parallax
-  useEffect(() => {
-    if (prefersReducedMotion() || !heroRef.current) return;
-
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      tl.fromTo(
-        '.hero-kicker',
-        { y: 16, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.45 }
-      )
+      // 1. Staggered editorial entrance
+      const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      intro
+        .fromTo('.ch-eyebrow', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 })
         .fromTo(
-          '.hero-line-inner',
-          { yPercent: 105, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 0.6, stagger: 0.1 },
-          '-=0.25'
-        )
-        .fromTo(
-          '.hero-lead',
-          { y: 18, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.5 },
-          '-=0.35'
-        )
-        .fromTo(
-          '.hero-actions .btn',
-          { y: 14, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.4, stagger: 0.08 },
+          '.ch-line-inner',
+          { yPercent: 108, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.72, stagger: 0.11 },
           '-=0.3'
         )
+        .fromTo('.ch-lead', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55 }, '-=0.42')
         .fromTo(
-          '.hero-stage',
-          { y: 24, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.55 },
-          '-=0.4'
+          '.ch-actions > *',
+          { y: 14, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.45, stagger: 0.09 },
+          '-=0.36'
         )
         .fromTo(
-          '.finder',
-          { y: 20, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.45 },
+          '.ch-beacon, .ch-video-trigger',
+          { y: 16, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.55, stagger: 0.08 },
           '-=0.35'
         );
 
-      // Subtle continuous ambient compass orbit
-      gsap.to('.hero-compass-ring', {
-        rotation: 360,
-        transformOrigin: '50% 50%',
-        duration: 90,
-        repeat: -1,
-        ease: 'none',
+      // 2. Self-drawing golden expedition trail + light travel effect
+      if (path && glow) {
+        const total = path.getTotalLength();
+        gsap.set([path, glow], { strokeDasharray: total, strokeDashoffset: total });
+        gsap.to([path, glow], {
+          strokeDashoffset: 0,
+          duration: 2.1,
+          delay: 0.2,
+          ease: 'power2.inOut',
+        });
+
+        if (streak) {
+          gsap.set(streak, { strokeDasharray: `84 ${total}`, strokeDashoffset: 84, opacity: 0 });
+          gsap.to(streak, { opacity: 0.9, duration: 0.5, delay: 1.9 });
+          gsap.to(streak, {
+            strokeDashoffset: -total,
+            duration: 5.5,
+            delay: 1.9,
+            repeat: -1,
+            ease: 'none',
+          });
+        }
+
+        if (orb && MotionPathPlugin) {
+          gsap.set(orb, { opacity: 0 });
+          gsap.to(orb, { opacity: 1, duration: 0.5, delay: 1.8 });
+          gsap.to(orb, {
+            motionPath: {
+              path,
+              align: path,
+              alignOrigin: [0.5, 0.5],
+            },
+            duration: 7.5,
+            delay: 1.8,
+            repeat: -1,
+            ease: 'power1.inOut',
+          });
+        }
+      }
+
+      // 3. Gentle scroll-based mountain depth parallax & scroll indicator fade
+      const scrollTargets = [
+        [skyRef.current, 4],
+        [distantRef.current, 7],
+        [sceneRef.current, 10],
+        [foregroundRef.current, -5],
+      ];
+      scrollTargets.forEach(([el, yPct]) => {
+        if (!el) return;
+        gsap.to(el, {
+          yPercent: yPct,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: hero,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
       });
+
+      if (scrollCueRef.current) {
+        gsap.to(scrollCueRef.current, {
+          opacity: 0,
+          y: 10,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: hero,
+            start: 'top top',
+            end: '25% top',
+            scrub: true,
+          },
+        });
+      }
     }, heroRef);
 
-    // Faux-3D cursor parallax via quickTo (zero allocations per frame)
-    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (!canHover) return () => ctx.revert();
+    // 4. Multi-layer mouse-movement parallax (desktop fine pointers only)
+    if (!canHover()) return () => ctx.revert();
 
-    const moveCartoX = gsap.quickTo(cartographyRef.current, 'x', { duration: 0.65, ease: 'power3.out' });
-    const moveCartoY = gsap.quickTo(cartographyRef.current, 'y', { duration: 0.65, ease: 'power3.out' });
-    const tiltStageX = gsap.quickTo(stageRef.current, 'rotateY', { duration: 0.55, ease: 'power2.out' });
-    const tiltStageY = gsap.quickTo(stageRef.current, 'rotateX', { duration: 0.55, ease: 'power2.out' });
+    const qSkyX = gsap.quickTo(skyRef.current, 'x', { duration: 0.85, ease: 'power3.out' });
+    const qSkyY = gsap.quickTo(skyRef.current, 'y', { duration: 0.85, ease: 'power3.out' });
+    const qDistX = gsap.quickTo(distantRef.current, 'x', { duration: 0.75, ease: 'power3.out' });
+    const qDistY = gsap.quickTo(distantRef.current, 'y', { duration: 0.75, ease: 'power3.out' });
+    const qSceneX = gsap.quickTo(sceneRef.current, 'x', { duration: 0.65, ease: 'power3.out' });
+    const qSceneY = gsap.quickTo(sceneRef.current, 'y', { duration: 0.65, ease: 'power3.out' });
+    const qFgX = gsap.quickTo(foregroundRef.current, 'x', { duration: 0.55, ease: 'power3.out' });
+    const qFgY = gsap.quickTo(foregroundRef.current, 'y', { duration: 0.55, ease: 'power3.out' });
 
     const onPointerMove = (e) => {
-      const rect = heroRef.current?.getBoundingClientRect();
-      if (!rect) return;
+      const rect = hero.getBoundingClientRect();
       const nx = (e.clientX - rect.left) / rect.width - 0.5;
       const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      moveCartoX(nx * -22);
-      moveCartoY(ny * -14);
-      tiltStageX(nx * 4.5);
-      tiltStageY(ny * -4.5);
+      qSkyX(nx * -6);
+      qSkyY(ny * -4);
+      qDistX(nx * -12);
+      qDistY(ny * -8);
+      qSceneX(nx * -18);
+      qSceneY(ny * -12);
+      qFgX(nx * 14);
+      qFgY(ny * 10);
     };
 
     const onPointerLeave = () => {
-      moveCartoX(0);
-      moveCartoY(0);
-      tiltStageX(0);
-      tiltStageY(0);
+      qSkyX(0);
+      qSkyY(0);
+      qDistX(0);
+      qDistY(0);
+      qSceneX(0);
+      qSceneY(0);
+      qFgX(0);
+      qFgY(0);
     };
 
-    const node = heroRef.current;
-    node.addEventListener('pointermove', onPointerMove, { passive: true });
-    node.addEventListener('pointerleave', onPointerLeave);
+    hero.addEventListener('pointermove', onPointerMove, { passive: true });
+    hero.addEventListener('pointerleave', onPointerLeave);
 
     return () => {
-      node.removeEventListener('pointermove', onPointerMove);
-      node.removeEventListener('pointerleave', onPointerLeave);
+      hero.removeEventListener('pointermove', onPointerMove);
+      hero.removeEventListener('pointerleave', onPointerLeave);
       ctx.revert();
     };
   }, []);
 
-  // Self-drawing ridge line when corridor changes
-  useEffect(() => {
-    const path = pathRef.current;
-    if (!path) return;
-    const totalLength = path.getTotalLength();
-    gsap.killTweensOf(path);
+  // Full-screen video modal entrance animation, scroll lock & Escape handler
+  const closeModal = useCallback(() => {
+    if (isClosingRef.current) return;
+    const video = modalVideoRef.current;
+    if (video) {
+      video.pause();
+    }
 
-    if (prefersReducedMotion()) {
-      gsap.set(path, { strokeDasharray: totalLength, strokeDashoffset: 0 });
+    if (prefersReducedMotion() || !modalRef.current || !modalFrameRef.current) {
+      setVideoOpen(false);
       return;
     }
 
-    gsap.fromTo(
-      path,
-      { strokeDasharray: totalLength, strokeDashoffset: totalLength },
-      { strokeDashoffset: 0, duration: 0.7, ease: 'power2.out' }
-    );
-    if (areaRef.current) {
-      gsap.killTweensOf(areaRef.current);
-      gsap.fromTo(areaRef.current, { opacity: 0 }, { opacity: 1, duration: 0.55, ease: 'power2.out' });
-    }
-  }, [activeCorridor]);
-
-  // Animate trekker marker smoothly along SVG ridge + live altitude readout when waypoint changes
-  useEffect(() => {
-    const targetAlt = waypoint.alt;
-    const path = pathRef.current;
-    const dot = trekkerDotRef.current;
-
-    gsap.killTweensOf(altProxy.current);
-    if (dot) gsap.killTweensOf(dot);
-
-    if (prefersReducedMotion()) {
-      altProxy.current.val = targetAlt;
-      setDisplayAlt(targetAlt);
-      if (path && dot) {
-        const pt = path.getPointAtLength(path.getTotalLength() * waypoint.progress);
-        gsap.set(dot, { x: pt.x, y: pt.y });
-      }
-      return;
-    }
-
-    gsap.to(altProxy.current, {
-      val: targetAlt,
-      duration: 0.55,
-      ease: 'power2.out',
-      onUpdate: () => setDisplayAlt(Math.round(altProxy.current.val)),
+    isClosingRef.current = true;
+    gsap.to(modalFrameRef.current, {
+      scale: 0.95,
+      y: 14,
+      opacity: 0,
+      duration: 0.24,
+      ease: 'power2.in',
     });
+    gsap.to(modalRef.current, {
+      opacity: 0,
+      duration: 0.26,
+      ease: 'power2.in',
+      onComplete: () => {
+        isClosingRef.current = false;
+        setVideoOpen(false);
+      },
+    });
+  }, []);
 
-    if (path && dot) {
-      const total = path.getTotalLength();
-      const pt = path.getPointAtLength(total * waypoint.progress);
-      gsap.to(dot, {
-        x: pt.x,
-        y: pt.y,
-        duration: 0.55,
-        ease: 'power3.out',
-      });
-    }
-  }, [activeCorridor, activeWaypoint, waypoint.alt, waypoint.progress]);
-
-  // Optional auto-step trail playback
   useEffect(() => {
-    if (!isAutoPlaying) return undefined;
-    const timer = window.setInterval(() => {
-      setActiveWaypoint((prev) => {
-        if (prev < selected.waypoints.length - 1) return prev + 1;
-        setActiveCorridor((c) => (c + 1) % corridors.length);
-        return 0;
-      });
-    }, 2400);
-    return () => window.clearInterval(timer);
-  }, [isAutoPlaying, selected.waypoints.length]);
+    if (!videoOpen) return undefined;
+    isClosingRef.current = false;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
 
-  const handleSelectCorridor = (idx) => {
-    setActiveCorridor(idx);
-    setActiveWaypoint(corridors[idx].waypoints.length - 1);
+    if (!prefersReducedMotion() && modalRef.current && modalFrameRef.current) {
+      gsap.fromTo(modalRef.current, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power2.out' });
+      gsap.fromTo(
+        modalFrameRef.current,
+        { scale: 0.94, y: 18, opacity: 0 },
+        { scale: 1, y: 0, opacity: 1, duration: 0.42, ease: 'expo.out' }
+      );
+    }
+
+    const focusTimer = window.setTimeout(() => modalCloseRef.current?.focus(), 60);
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') closeModal();
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [videoOpen, closeModal]);
+
+  const scrollToNextSection = () => {
+    const next = document.getElementById('about') || heroRef.current?.nextElementSibling;
+    if (next) {
+      next.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
   };
 
-  const handleSearch = (event) => {
-    event.preventDefault();
-    const params = new URLSearchParams();
-    if (region !== 'All') params.set('region', region);
-    if (duration !== 'All') params.set('duration', duration);
-    if (difficulty !== 'All') params.set('difficulty', difficulty);
-    const query = params.toString();
-    setLocation(query ? `/treks?${query}` : '/treks');
-  };
-
-  const oxygenPercent = Math.max(48, Math.round(100 - (displayAlt / 5545) * 49));
+  const activeNodeId = explorationPoints.find((p) => p.id === activePoint)?.nodeId;
 
   return (
-    <section className="hero" id="home" ref={heroRef}>
-      <div className="hero-media-fallback" aria-hidden="true" />
+    <section className="ch-hero" id="home" ref={heroRef}>
+      {/* Layer 1: Background Alpine Navy zenith & subtle golden horizon glow */}
+      <div ref={skyRef} className="ch-layer ch-layer-sky" aria-hidden="true" />
 
-      {/* GPU-friendly looping hero video paused offscreen via IntersectionObserver */}
-      <video
-        ref={videoRef}
-        className="hero-video"
-        poster={heroDawn}
-        autoPlay={!prefersReducedMotion()}
-        muted
-        loop
-        playsInline
-        preload="auto"
-        aria-hidden="true"
-      >
-        <source src="/hero_trek.mp4" type="video/mp4" />
-      </video>
+      {/* Layer 3: Lone trekker on rocky ridge facing dramatic Himalayan massif */}
+      <div ref={sceneRef} className="ch-layer ch-layer-scene" aria-hidden="true">
+        <img
+          src="/images/manaslu.jpg"
+          alt="Lone trekker standing on a rocky Himalayan ridge facing snow-covered peaks"
+          loading="eager"
+          decoding="async"
+        />
+      </div>
 
-      {/* Ambient horizon glow & cartographic compass overlay */}
-      <div className="hero-ambient-glow" aria-hidden="true" />
+      {/* Layer 2: Translucent distant valley mist & ridge silhouette for subtle depth */}
       <svg
-        ref={cartographyRef}
-        className="hero-cartography"
-        viewBox="0 0 640 420"
+        ref={distantRef}
+        className="ch-layer ch-layer-distant"
+        viewBox="0 0 1440 520"
+        preserveAspectRatio="none"
         fill="none"
         aria-hidden="true"
       >
-        <g className="hero-compass-ring">
-          <circle cx="470" cy="145" r="192" stroke="rgba(255,226,163,0.14)" strokeWidth="1" />
-          <circle cx="470" cy="145" r="142" stroke="rgba(255,255,255,0.1)" strokeWidth="1" strokeDasharray="3 6" />
-          <circle cx="470" cy="145" r="88" stroke="rgba(255,226,163,0.16)" strokeWidth="1" />
-          <path d="M 470 42 L 474 52 L 466 52 Z" fill="rgba(242,169,0,0.55)" />
-        </g>
-        <line x1="250" y1="145" x2="625" y2="145" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
-        <line x1="470" y1="0" x2="470" y2="355" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+        <defs>
+          <linearGradient id="chMistGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#082B45" stopOpacity="0.45" />
+            <stop offset="55%" stopColor="#17618C" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#082B45" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M0 190 L210 148 L430 178 L660 112 L880 154 L1120 96 L1320 142 L1440 120 L1440 520 L0 520 Z"
+          fill="url(#chMistGrad)"
+        />
       </svg>
 
-      <div className="site-container hero-content">
-        <div className="hero-grid">
-          <div className="hero-copy">
-            <p className="hero-kicker">
-              <span>Kathmandu, Nepal</span>
-              <span aria-hidden="true">·</span>
-              <span>Nepal, Bhutan &amp; Tibet</span>
-              <span aria-hidden="true">·</span>
-              <span>Local Guides Since 2007</span>
-            </p>
+      {/* Atmospheric Alpine Navy scrim protecting left editorial copy */}
+      <div className="ch-scrim" aria-hidden="true" />
 
-            <h1>
-              <span className="hero-line-mask">
-                <span className="hero-line-inner">Turn Himalayan Dreams</span>
+      {/* Main Responsive Layout */}
+      <div className="site-container ch-content">
+        <div className="ch-grid">
+          {/* Left Side — Editorial Typography & CTAs */}
+          <div className="ch-copy">
+            <p className="ch-eyebrow">TREK · EXPLORE · DISCOVER</p>
+
+            <h1 className="ch-headline">
+              <span className="ch-line-mask">
+                <span className="ch-line-inner">Turn Himalayan Dreams</span>
               </span>
-              <span className="hero-line-mask">
-                <span className="hero-line-inner">
+              <span className="ch-line-mask">
+                <span className="ch-line-inner">
                   into <em>Real Journeys.</em>
                 </span>
               </span>
             </h1>
 
-            <p className="hero-lead">
-              Plan safe, thoughtfully paced treks and cultural expeditions across the
-              Himalayas with licensed local leaders, transparent logistics, and calm
-              care at every altitude.
+            <p className="ch-lead">
+              Walk high mountain corridors across Nepal, Bhutan, and Tibet with
+              experienced local leaders. Thoughtful acclimatization, cultural immersion,
+              and responsible travel crafted for unhurried discovery.
             </p>
 
-            <div className="hero-actions">
-              <Link to="/treks" className="btn btn-secondary hero-primary-cta" data-magnetic="0.25">
-                Explore all treks <ArrowUpRight size={16} />
+            <div className="ch-actions">
+              <Link to="/treks" className="btn btn-secondary ch-cta-primary">
+                <span>Explore All Treks</span>
+                <ArrowUpRight size={16} aria-hidden="true" />
               </Link>
-              <Link to="/contact" className="btn btn-hero-ghost" data-magnetic="0.25">
-                Talk to an expert <ArrowRight size={15} />
-              </Link>
+              <button
+                type="button"
+                className="btn ch-cta-secondary"
+                onClick={() => setVideoOpen(true)}
+              >
+                <Play size={14} aria-hidden="true" />
+                <span>Watch Our Journey</span>
+              </button>
             </div>
           </div>
 
-          <aside
-            ref={stageRef}
-            className="hero-stage"
-            aria-label="Interactive Himalayan trail altitude simulator"
+          {/* Right Side — Layer 4: Integrated Golden Expedition Trail & Floating Beacons */}
+          <div
+            ref={foregroundRef}
+            className="ch-stage"
+            aria-label="Interactive Himalayan expedition trail"
           >
-            <div className="hero-stage-head">
-              <span className="hero-stage-label">
-                <Compass size={14} aria-hidden="true" />
-                Trail Altitude Simulator
+            {/* Mobile/tablet integrated mountain backdrop when stacked */}
+            <img
+              className="ch-stage-mobile-img"
+              src="/images/manaslu.jpg"
+              alt="Lone trekker standing on a rocky Himalayan ridge facing snow-covered peaks"
+              loading="eager"
+              decoding="async"
+            />
+
+            <svg
+              className="ch-trail-svg"
+              viewBox="0 0 760 680"
+              fill="none"
+              preserveAspectRatio="xMidYMid slice"
+              aria-hidden="true"
+            >
+              <defs>
+                <filter id="chTrailGlowFilter" x="-25%" y="-25%" width="150%" height="150%">
+                  <feGaussianBlur stdDeviation="5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <radialGradient id="chOrbGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#FFF4CE" stopOpacity="1" />
+                  <stop offset="45%" stopColor="#F2A900" stopOpacity="0.85" />
+                  <stop offset="100%" stopColor="#F2A900" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+
+              {/* Soft ambient under-glow */}
+              <path
+                ref={trailGlowRef}
+                d={TRAIL_PATH}
+                stroke="rgba(242, 169, 0, 0.36)"
+                strokeWidth="7"
+                strokeLinecap="round"
+                filter="url(#chTrailGlowFilter)"
+              />
+
+              {/* Crisp self-drawing golden expedition trail */}
+              <path
+                ref={trailPathRef}
+                d={TRAIL_PATH}
+                stroke="#FFE2A3"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+              />
+
+              {/* Continuous light-travel highlight streak */}
+              <path
+                ref={trailStreakRef}
+                d={TRAIL_PATH}
+                stroke="#FFF7DF"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+              />
+
+              {/* Illuminated pulsing waypoints along the trail */}
+              {trailNodes.map((node) => {
+                const isLit = activeNodeId === node.id;
+                return (
+                  <g
+                    key={node.id}
+                    className={`ch-trail-node ${isLit ? 'is-lit' : ''}`}
+                    style={{ '--pulse-delay': node.delay }}
+                  >
+                    <circle
+                      className="ch-node-halo"
+                      cx={node.cx}
+                      cy={node.cy}
+                      r={node.r * 3.1}
+                      fill="rgba(242, 169, 0, 0.24)"
+                    />
+                    <circle
+                      className="ch-node-ring"
+                      cx={node.cx}
+                      cy={node.cy}
+                      r={node.r * 1.9}
+                      stroke="rgba(255, 226, 163, 0.65)"
+                      strokeWidth="1.1"
+                    />
+                    <circle
+                      className="ch-node-core"
+                      cx={node.cx}
+                      cy={node.cy}
+                      r={node.r}
+                      fill="#F2A900"
+                      stroke="#FFF6DB"
+                      strokeWidth="1.4"
+                    />
+                  </g>
+                );
+              })}
+
+              {/* Traveling light orb */}
+              <g ref={trailOrbRef}>
+                <circle r="15" fill="url(#chOrbGlow)" />
+                <circle r="3.6" fill="#FFFFFF" />
+              </g>
+            </svg>
+
+            {/* Three lightweight floating exploration labels integrated into the scenery */}
+            {explorationPoints.map(({ id, label, subtitle, detail, Icon, posClass }) => {
+              const isSelected = activePoint === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={`ch-beacon ${posClass} ${isSelected ? 'is-active' : ''}`}
+                  onMouseEnter={() => setActivePoint(id)}
+                  onMouseLeave={() => setActivePoint(null)}
+                  onFocus={() => setActivePoint(id)}
+                  onBlur={() => setActivePoint(null)}
+                  onClick={() => setActivePoint((cur) => (cur === id ? null : id))}
+                  aria-expanded={isSelected}
+                >
+                  <span className="ch-beacon-icon" aria-hidden="true">
+                    <Icon size={15} />
+                  </span>
+                  <span className="ch-beacon-text">
+                    <strong>{label}</strong>
+                    <small>{subtitle}</small>
+                    <span className="ch-beacon-detail">{detail}</span>
+                  </span>
+                </button>
+              );
+            })}
+
+            {/* Interactive cinematic video trigger integrated into lower-right landscape */}
+            <button
+              type="button"
+              className="ch-video-trigger"
+              onClick={() => setVideoOpen(true)}
+              aria-label="Experience the Himalayas — watch expedition film"
+            >
+              <span className="ch-play-orbit" aria-hidden="true">
+                <span className="ch-play-ring" />
+                <span className="ch-play-core">
+                  <Play size={16} fill="currentColor" />
+                </span>
+              </span>
+              <span className="ch-video-label">
+                <small>Expedition Film</small>
+                <strong>Experience the Himalayas</strong>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Minimal animated scroll indicator */}
+      <button
+        ref={scrollCueRef}
+        type="button"
+        className="ch-scroll-cue"
+        onClick={scrollToNextSection}
+        aria-label="Scroll to next section"
+      >
+        <span className="ch-scroll-text">Scroll</span>
+        <span className="ch-scroll-track" aria-hidden="true">
+          <span className="ch-scroll-drop" />
+        </span>
+      </button>
+
+      {/* Full-Screen Cinematic Video Modal */}
+      {videoOpen && (
+        <div
+          ref={modalRef}
+          className="ch-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Experience the Himalayas expedition film"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeModal();
+          }}
+        >
+          <div ref={modalFrameRef} className="ch-modal-frame">
+            <div className="ch-modal-head">
+              <span className="ch-modal-title">
+                <span className="ch-modal-dot" aria-hidden="true" />
+                Eco Summit · Experience the Himalayas
               </span>
               <button
+                ref={modalCloseRef}
                 type="button"
-                className="hero-play-btn"
-                onClick={() => setIsAutoPlaying((v) => !v)}
-                aria-label={isAutoPlaying ? 'Pause route walkthrough' : 'Play route walkthrough'}
+                className="ch-modal-close"
+                onClick={closeModal}
+                aria-label="Close expedition film"
               >
-                {isAutoPlaying ? <Pause size={12} aria-hidden="true" /> : <Play size={12} aria-hidden="true" />}
-                <span>{isAutoPlaying ? 'Pause' : 'Walk route'}</span>
+                <span>Close</span>
+                <X size={18} aria-hidden="true" />
               </button>
             </div>
 
-            <div className="hero-corridor-tabs" role="tablist" aria-label="Select Himalayan corridor">
-              {corridors.map((item, idx) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeCorridor === idx}
-                  className={`hero-corridor-tab ${activeCorridor === idx ? 'active' : ''}`}
-                  onClick={() => handleSelectCorridor(idx)}
-                >
-                  {item.name}
-                </button>
-              ))}
+            <div className="ch-modal-video-wrap">
+              <video
+                ref={modalVideoRef}
+                src="/hero_trek.mp4"
+                poster={heroDawn}
+                controls
+                autoPlay={!prefersReducedMotion()}
+                playsInline
+              />
             </div>
-
-            <div className="hero-stage-metrics">
-              <div>
-                <span className="hero-metric-kicker">{waypoint.day} · {waypoint.place}</span>
-                <div className="hero-metric-alt tabular-nums">
-                  {displayAlt.toLocaleString()}<span>m</span>
-                </div>
-              </div>
-              <div className="hero-metric-right">
-                <span className="hero-metric-kicker">Effective O₂</span>
-                <div className="hero-metric-o2 tabular-nums">{oxygenPercent}%</div>
-              </div>
-            </div>
-
-            <div className="hero-elevation-chart">
-              <svg viewBox="0 0 336 88" fill="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="heroRidgeGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#F2A900" stopOpacity="0.34" />
-                    <stop offset="100%" stopColor="#F2A900" stopOpacity="0.02" />
-                  </linearGradient>
-                </defs>
-                <line x1="0" y1="78" x2="336" y2="78" stroke="rgba(255,255,255,0.14)" strokeWidth="1" />
-                <line x1="0" y1="46" x2="336" y2="46" stroke="rgba(255,255,255,0.08)" strokeDasharray="3 4" strokeWidth="1" />
-                <path ref={areaRef} d={`${selected.curve} L 326 82 L 10 82 Z`} fill="url(#heroRidgeGrad)" />
-                <path
-                  ref={pathRef}
-                  d={selected.curve}
-                  stroke="#FFE2A3"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                />
-                {/* Trekker position marker moved along curve via GSAP */}
-                <g ref={trekkerDotRef}>
-                  <circle r="9" fill="rgba(242,169,0,0.22)" />
-                  <circle r="4.5" fill="#F2A900" stroke="#082B45" strokeWidth="1.5" />
-                </g>
-              </svg>
-
-              <div className="hero-waypoint-btns" role="group" aria-label="Trail checkpoints">
-                {selected.waypoints.map((wp, idx) => (
-                  <button
-                    key={wp.place}
-                    type="button"
-                    className={`hero-waypoint-btn ${activeWaypoint === idx ? 'active' : ''}`}
-                    onClick={() => {
-                      setIsAutoPlaying(false);
-                      setActiveWaypoint(idx);
-                    }}
-                  >
-                    <span className="wp-name">{wp.place}</span>
-                    <span className="wp-alt tabular-nums">{wp.alt}m</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <p className="hero-stage-note">{waypoint.note}</p>
-
-            <div className="hero-stage-foot">
-              <span className="tabular-nums">{selected.duration} · {selected.season}</span>
-              <Link to={`/treks/${selected.id}`} className="hero-stage-link">
-                Full itinerary <ArrowUpRight size={14} />
-              </Link>
-            </div>
-          </aside>
+          </div>
         </div>
-
-        <form className="finder" onSubmit={handleSearch} aria-label="Find your trek">
-          <div className="finder-field">
-            <MapPin size={18} aria-hidden="true" />
-            <div className="finder-field-inner">
-              <label htmlFor="hero-region">Destination</label>
-              <select
-                id="hero-region"
-                value={region}
-                onChange={(event) => setRegion(event.target.value)}
-              >
-                <option value="All">All Regions</option>
-                <option value="Everest">Everest Region</option>
-                <option value="Annapurna">Annapurna Region</option>
-                <option value="Langtang">Langtang Region</option>
-                <option value="Manaslu">Manaslu Region</option>
-                <option value="Mustang">Mustang Region</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="finder-field">
-            <Calendar size={18} aria-hidden="true" />
-            <div className="finder-field-inner">
-              <label htmlFor="hero-duration">Duration</label>
-              <select
-                id="hero-duration"
-                value={duration}
-                onChange={(event) => setDuration(event.target.value)}
-              >
-                <option value="All">Any Duration</option>
-                <option value="under-10">Up to 10 Days</option>
-                <option value="10-15">10 – 15 Days</option>
-                <option value="16-plus">16+ Days</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="finder-field">
-            <Activity size={18} aria-hidden="true" />
-            <div className="finder-field-inner">
-              <label htmlFor="hero-difficulty">Difficulty</label>
-              <select
-                id="hero-difficulty"
-                value={difficulty}
-                onChange={(event) => setDifficulty(event.target.value)}
-              >
-                <option value="All">Any Pace</option>
-                <option value="Moderate">Moderate</option>
-                <option value="Challenging">Challenging</option>
-                <option value="Strenuous">Strenuous</option>
-              </select>
-            </div>
-          </div>
-
-          <button type="submit" className="btn btn-secondary finder-submit">
-            <Search size={16} aria-hidden="true" /> Find a trek
-          </button>
-        </form>
-
-        <div className="hero-quick-links">
-          <span className="hero-quick-label">Direct trails:</span>
-          {quickRoutes.map((route, index) => (
-            <span key={route.to} className="hero-quick-item">
-              {index > 0 && <span className="hero-quick-sep" aria-hidden="true">·</span>}
-              <Link to={route.to}>{route.label}</Link>
-            </span>
-          ))}
-        </div>
-      </div>
+      )}
     </section>
   );
 };
