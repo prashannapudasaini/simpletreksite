@@ -6,8 +6,8 @@ import BrokenMosaic from '../components/home/BrokenMosaic';
 import CinematicZoom from '../components/home/CinematicZoom';
 import JourneyStory from '../components/home/JourneyStory';
 import RegionsSplit from '../components/home/RegionsSplit';
-import SafetyDeck from '../components/home/SafetyDeck';
 import DeparturesGuide from '../components/home/DeparturesGuide';
+import GoogleReviewsSection from '../components/home/GoogleReviewsSection';
 import StoriesBand from '../components/home/StoriesBand';
 import FAQ from '../components/FAQ';
 import CinematicCTA from '../components/home/CinematicCTA';
@@ -34,7 +34,7 @@ const Home = () => {
   return (
     <main className="home-main">
       <SEO
-        title="Himalayan Treks and Tours in Nepal"
+        title="Eco Summit Treks"
         description="Explore guided Nepal treks, Bhutan tours, Tibet journeys, luxury trips, peak climbs, and private Himalayan adventures with a trusted local team."
         path="/"
       />
@@ -47,8 +47,8 @@ const Home = () => {
       <CinematicZoom />
       <JourneyStory />
       <RegionsSplit />
-      <SafetyDeck />
       <DeparturesGuide />
+      <GoogleReviewsSection />
       <StoriesBand />
       <FAQ />
       <CinematicCTA />

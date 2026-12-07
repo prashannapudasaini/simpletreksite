@@ -121,9 +121,9 @@ const Header = () => {
       </div>
 
       <div className="site-container nav-row">
-        <Link to="/" className="brand-mark" aria-label="Eco Summit home">
-          <img className="brand-logo" src={logo} alt="Eco Summit logo" />
-          <span className="brand-word">Eco Summit<small>Himalayan journeys</small></span>
+        <Link to="/" className="brand-mark" aria-label="Eco Summit Treks home">
+          <img className="brand-logo" src={logo} alt="Eco Summit Treks logo" />
+          <span className="brand-word">Eco Summit Treks<small>Himalayan journeys</small></span>
         </Link>
 
         <nav className="desktop-nav" aria-label="Main navigation">
@@ -176,8 +176,8 @@ const Header = () => {
         <div className="site-container fs-menu-inner">
           <div className="fs-menu-top">
             <Link to="/" className="brand-mark fs-brand" onClick={() => setOpen(false)}>
-              <img className="brand-logo" src={logo} alt="Eco Summit logo" />
-              <span className="brand-word">Eco Summit<small>Himalayan journeys</small></span>
+              <img className="brand-logo" src={logo} alt="Eco Summit Treks logo" />
+              <span className="brand-word">Eco Summit Treks<small>Himalayan journeys</small></span>
             </Link>
             <button
               ref={closeBtnRef}

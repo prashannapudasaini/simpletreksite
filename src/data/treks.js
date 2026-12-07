@@ -1,3 +1,5 @@
+import { createAdditionalTreks } from './additionalTreks.js';
+
 const sharedPacking = {
   clothing: [
     'Insulating down or synthetic jacket',
@@ -479,6 +481,7 @@ export const treks = [
     excluded: [...commonExcluded, 'Extra nights caused by flight disruption or road closures'],
     packing: sharedPacking,
   },
+  ...createAdditionalTreks({ commonIncluded, commonExcluded, sharedPacking }),
 ];
 
 export const getTrekById = (id) => treks.find((trek) => trek.id === id) || treks[0];

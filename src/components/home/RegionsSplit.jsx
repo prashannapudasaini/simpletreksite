@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'wouter';
-import { regions as baseRegions } from '../../data/regions';
+import { featuredRegions } from '../../data/regions';
 import { gsap, prefersReducedMotion } from '../../lib/gsapConfig';
 import { useMotion } from '../../lib/motion';
 import RollText from './RollText';
 
-const regionList = baseRegions.map((r) =>
+const regionList = featuredRegions.map((r) =>
   r.id === 'mustang' ? { ...r, image: '/images/home/mustang-cliffs.jpg' } : r
 );
 
@@ -147,7 +147,7 @@ const RegionsSplit = () => {
 
             <div className="reg-footer-cta">
               <Link to="/destinations" className="text-link" data-magnetic="0.25">
-                Compare all five destination guides <ArrowUpRight size={15} />
+                Explore all 8 Nepal destinations <ArrowUpRight size={15} />
               </Link>
             </div>
           </div>

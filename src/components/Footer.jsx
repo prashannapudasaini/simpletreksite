@@ -46,9 +46,9 @@ const Footer = () => {
         <div className="footer-top">
           <div className="footer-brand">
             <Link to="/" className="brand-mark">
-              <img className="brand-logo" src={logo} alt="Eco Summit logo" />
+              <img className="brand-logo" src={logo} alt="Eco Summit Treks logo" />
               <span className="brand-word">
-                Eco Summit<small>Himalayan journeys</small>
+                Eco Summit Treks<small>Himalayan journeys</small>
               </span>
             </Link>
             <p className="footer-manifesto">
@@ -132,6 +132,9 @@ const Footer = () => {
               <Link to="/treks?region=Langtang">Langtang Region</Link>
               <Link to="/treks?region=Manaslu">Manaslu Region</Link>
               <Link to="/treks?region=Mustang">Upper Mustang</Link>
+              <Link to="/treks?region=Dhaulagiri">Dhaulagiri Circuit</Link>
+              <Link to="/treks?region=Dolpo">Upper Dolpo</Link>
+              <Link to="/treks?region=Kanchenjunga">Kanchenjunga</Link>
             </nav>
           </div>
 
@@ -161,7 +164,7 @@ const Footer = () => {
 
         <div className="footer-bottom">
           <span>
-            © {new Date().getFullYear()} Eco Summit Trekking &amp; Himalayan Adventures
+            © {new Date().getFullYear()} Eco Summit Treks &amp; Himalayan Adventures
             <span aria-hidden="true"> · </span>
             Registered in Nepal
           </span>
